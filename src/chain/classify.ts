@@ -20,6 +20,9 @@ export interface ChainEvent {
   islandIds?: number[];
   from: `0x${string}`;
   to: `0x${string}`;
+  /** A sale to several captains in one transaction: every buyer, and every seller. */
+  buyers?: `0x${string}`[];
+  sellers?: `0x${string}`[];
   priceWei?: bigint;           // total for the event
   pricePerToken?: Map<number, bigint>;
   marketplace?: string;
@@ -148,7 +151,11 @@ export async function classify(g: TxGroup): Promise<ChainEvent[]> {
  * anything under five went out one post per hull; the user folded them into a
  * single post, because three posts about one click cost three times as much and
  * read as three events. A lone hull is still a sale with its own seller and
- * price, and two captains in one transaction are still judged separately.
+ * price.
+ *
+ * Several captains in one transaction are one post too (3 Nov 2026): somebody
+ * accepting offers from three bidders in one click went out as three posts, five
+ * transactions in the 45 days before it took twelve. One transaction, one post.
  */
 export function salesFrom(
   g: Pick<TxGroup, 'txHash' | 'blockNumber' | 'timestamp'>,
@@ -163,6 +170,33 @@ export function salesFrom(
     const e = byBuyer.get(m.to) ?? [];
     e.push({ id: m.tokenId, from: m.from });
     byBuyer.set(m.to, e);
+  }
+
+  if (byBuyer.size > 1 && config.modules.sweep) {
+    const items = [...byBuyer.entries()]
+      .flatMap(([to, bought]) => bought.map((b) => ({ ...b, to })))
+      .sort((x, y) => Number(x.id - y.id));
+    const perToken = new Map<number, bigint>();
+    let total = 0n;
+    for (const { id } of items) {
+      const paid = price.byToken.get(id)!;
+      perToken.set(Number(id), paid);
+      total += paid;
+    }
+    if (ethNumber(total) < config.minSaleEth) return out;
+    out.push({
+      kind: 'sweep',
+      key: `sweep:${g.txHash}`,
+      txHash: g.txHash, blockNumber: g.blockNumber, at: g.timestamp,
+      tokenIds: items.map((i) => Number(i.id)),
+      from: items[0]!.from, to: items[0]!.to as `0x${string}`,
+      buyers: [...byBuyer.keys()] as `0x${string}`[],
+      sellers: [...new Set(items.map((i) => i.from))],
+      priceWei: total, pricePerToken: perToken,
+      marketplace: price.marketplace, priceSource: price.source, currency: price.currency,
+      priority: 90,
+    });
+    return out;
   }
 
   for (const [to, bought] of byBuyer) {

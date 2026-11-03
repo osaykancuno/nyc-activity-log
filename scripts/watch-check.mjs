@@ -33,6 +33,8 @@ for (const [name, n, when] of cases) {
   if (/\+-|\(\+0\)|null|undefined|NaN/.test(text)) { console.log(`  BAD TEXT in "${name}"`); bad++; }
   if (n.regatta && !/Regatta, day/.test(text)) { console.log(`  "${name}": the season line was dropped`); bad++; }
   if (n.claimClosed && /awaiting|Born from burns/i.test(text)) { console.log(`  "${name}": a closed claim has no queue`); bad++; }
+  // A still watch goes out on days a yacht sold, so it never says nothing moved.
+  if (/No Yacht moved/i.test(text)) { console.log(`  "${name}": a sale is a yacht moving`); bad++; }
   if (n.deltaAfloat === -10 && !/\(-10\)/.test(text)) { console.log(`  "${name}": a forge should print (-10)`); bad++; }
   if (seen.has(text)) { console.log(`  DUPLICATE: "${name}" is identical to "${seen.get(text)}"`); bad++; }
   seen.set(text, name);

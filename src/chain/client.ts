@@ -71,18 +71,19 @@ export async function fleetCount(): Promise<FleetCount> {
 }
 
 /**
- * Is the claim still open? The contract's own `mintOpen()`. It closes for good
- * on 2 Nov 2026 12:00 UTC: from then on a yacht not yet claimed is never built,
- * so "awaiting claim" stops being a figure and becomes a falsehood. Null when
- * the RPC cannot say - the callers then keep describing an open claim, which is
- * what it was the last time anybody could check.
+ * Is the claim still open? The contract's own `mintOpen()`. It closed on 2 Nov
+ * 2026 12:00 UTC: since then a yacht not yet claimed is never built, so "awaiting
+ * claim" stops being a figure and becomes a falsehood. There is no lock in the
+ * contract, only the club's decision, so this keeps asking. When the RPC cannot
+ * say, the published close decides: one failed read must not bring the queue back.
  */
 export async function claimOpen(): Promise<boolean | null> {
   try {
     return await publicClient.readContract({ address: NYC, abi: nycAbi, functionName: 'mintOpen' });
   } catch (e) {
-    l.warn('mintOpen() unreadable - treating the claim as open', e);
-    return null;
+    const closed = Date.now() >= Date.parse(club.contract.claim.closesAt);
+    l.warn(`mintOpen() unreadable - treating the claim as ${closed ? 'closed, as published' : 'open'}`, e);
+    return closed ? false : null;
   }
 }
 

@@ -17,6 +17,8 @@ export interface Job {
   replyTo?: string;
   /** Higher goes first, and survives longer when the monthly budget runs low. */
   priority: number;
+  /** Yachts this post reports as sold, when more than one. */
+  hulls?: number;
 }
 
 const queue: Job[] = [];
@@ -97,7 +99,7 @@ async function drain(): Promise<void> {
           countPost();
         }
         markPosted(job.key, { kind: job.kind, dryRun: config.dryRun });
-        noteActivity(job.kind);
+        noteActivity(job.kind, job.hulls);
         lastPostAt = Date.now();
         posted++;
       } catch (e: any) {

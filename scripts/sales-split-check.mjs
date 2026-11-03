@@ -13,6 +13,8 @@ process.env.SWEEP_MIN = '5';
 
 const { salesFrom } = await import('../src/chain/classify.ts');
 const { config } = await import('../src/config.ts');
+const { multiSalePost } = await import('../src/templates.ts');
+const { tweetLength } = await import('../src/util.ts');
 
 const TX = '0xabc0000000000000000000000000000000000000000000000000000000000001';
 const g = { txHash: TX, blockNumber: 25_884_000n, timestamp: new Date('2026-09-02T03:00:00Z') };
@@ -80,15 +82,31 @@ check('  and boot knows it was set, so it can warn', config.sweepMinEnvIgnored =
   check('  the total is the sum', formatEther(out[0].priceWei) === '5');
 }
 
-// Two captains in one transaction: one takes a single hull, the other two.
+// Two captains in one transaction: one takes a single hull, the other two. One
+// post, since 3 Nov 2026: a real one went out as three on block 26,277,645.
 {
-  const [moves, price] = scene([[12, BUYER_A, 1, 1], [101, BUYER_B, 1, 3], [205, BUYER_B, 1, 4]]);
+  const [moves, price] = scene([[101, BUYER_B, 1, 3], [12, BUYER_A, 1, 1], [205, BUYER_B, 1, 4]]);
   const out = salesFrom(g, moves, price);
-  const sales = out.filter((e) => e.kind === 'sale');
-  const sweeps = out.filter((e) => e.kind === 'sweep');
-  check('buyers are judged separately', sales.length === 1 && sweeps.length === 1, `${sales.length} sale(s), ${sweeps.length} sweep(s)`);
-  check('  the lone hull is a sale, the pair a sweep', sales[0]?.tokenIds[0] === 12 && sweeps[0]?.tokenIds.join(',') === '101,205');
-  check('  dedup keys are distinct', new Set(out.map((e) => e.key)).size === 2);
+  check('several captains in one transaction are one post', out.length === 1 && out[0].kind === 'sweep', `${out.length} event(s)`);
+  check('  every hull on it, in order', out[0]?.tokenIds.join(',') === '12,101,205');
+  check('  the total is the sum', formatEther(out[0].priceWei) === '3');
+  check('  it knows both captains', out[0]?.buyers?.length === 2);
+  check('  and all three sellers', out[0]?.sellers?.length === 3);
+}
+
+// One seller accepting offers from three captains, the real shape of block 26,270,770.
+{
+  const [moves, price] = scene([[1127, BUYER_A, 0.01, 1], [851, BUYER_B, 0.01, 1], [699, '0xcccc000000000000000000000000000000000003', 0.01, 1]]);
+  const out = salesFrom(g, moves, price);
+  check('one seller, three bidders: one post', out.length === 1, `${out.length} event(s)`);
+  check('  the seller can be named', out[0]?.sellers?.length === 1);
+  const yacht = (id, tier) => ({ id, class: tier, tier });
+  const text = multiSalePost([699, 851, 1127], [yacht(699, 'Cruiser'), yacht(851, 'Cruiser'), yacht(1127, 'Sloop')], out[0].priceWei, { addr: moves[0].from, ens: null }, 3, g.blockNumber, 'Seaport');
+  console.log(`\n${text}\n`);
+  check('  says sold, and how many captains', text.includes('3 Yachts sold in one transaction.') && text.includes('3 captains'));
+  check('  fits', tweetLength(text) <= 272, `${tweetLength(text)} chars`);
+  const long = multiSalePost([...Array(20)].map((_, i) => 1000 + i), [], out[0].priceWei, null, 12, g.blockNumber, 'Seaport');
+  check('  twenty yachts and no seller still fit', tweetLength(long) <= 275, `${tweetLength(long)} chars`);
 }
 
 // A hull with no provable price is not published, and does not take the rest down.

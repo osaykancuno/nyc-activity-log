@@ -51,14 +51,13 @@ async function verify(): Promise<void> {
   const stats = await getStats(true);
   console.log(`  club API      ok   fleet ${fmtInt(stats.yachts)}, snapshot ${stats.generatedAt}`);
 
-  const [block, minted, count] = await Promise.all([headBlock(), totalMinted(), fleetCount()]);
+  const [block, minted, count, open] = await Promise.all([headBlock(), totalMinted(), fleetCount(), claimOpen()]);
   console.log(`  rpc           ok   head block ${fmtInt(Number(block))}`);
-  console.log(`  contract      ok   totalMinted() = ${fmtInt(Number(minted))} (${fmtInt(stats.yachts - Number(minted))} awaiting claim)`);
+  console.log(`  contract      ok   totalMinted() = ${fmtInt(Number(minted))}${open === false ? '' : ` (${fmtInt(stats.yachts - Number(minted))} awaiting claim)`}`);
   console.log(`  fleet         ok   ${fmtInt(count.islands)} island(s) forged, ${fmtInt(count.burned)} yachts burned, ${fmtInt(count.afloat)} afloat`);
-  // The claim closes for good on 2 Nov 2026 12:00 UTC. From that read on, the
-  // watch and the journal stop printing "awaiting claim".
-  const open = await claimOpen();
-  console.log(`  claim         ${open == null ? '-- ' : 'ok '}  mintOpen() = ${open ?? 'unreadable'}${open === false ? ' - closed for good, the watch prints islands instead of a claim queue' : ' - closes for good 2026-11-02 12:00 UTC'}`);
+  // The claim closed on 2 Nov 2026 12:00 UTC. While mintOpen() says so, the watch
+  // and the journal print no "awaiting claim".
+  console.log(`  claim         ${open == null ? '-- ' : 'ok '}  mintOpen() = ${open ?? 'unreadable'}${open === false ? ' - closed, the watch prints islands instead of a claim queue' : ' - OPEN AGAIN? it closed 2026-11-02 12:00 UTC'}`);
 
   const y = await resolveYacht(1709);
   console.log(`  metadata      ok   #${y.id} ${grade(y)}, facts from the ${y.source === 'chain' ? 'contract' : 'club API'}`);

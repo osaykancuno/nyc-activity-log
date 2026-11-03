@@ -34,7 +34,7 @@ export interface Club {
     hullsPerIsland: number; netSupplyChange: number; grades: string[];
     /** The first island id. islandId = idBase + plot; every yacht id is below it. */
     idBase: number;
-    gradeThresholds: null | Record<string, number>; gradeThresholdsNote: string; visitors: string;
+    gradeThresholds: null | Record<string, number>; gradeThresholdsNote: string;
   };
   voice: { allow: string[]; deny: string[]; maxims: string[]; header: string; footer: string[]; disclaimer: string };
   watches: { name: string; fromHourUTC: number; toHourUTC: number }[];
@@ -86,7 +86,15 @@ const num = (k: string, d: number): number => {
 export const config = {
   dryRun: bool('DRY_RUN', true),
 
-  rpcUrls: [str('RPC_URL', 'https://ethereum-rpc.publicnode.com'), str('RPC_URL_FALLBACK')].filter(Boolean),
+  // Public endpoints close the list, so the log keeps reading the chain when the
+  // ones in the variables fail. On 3 Nov 2026 both did at once: Alchemy answered
+  // "monthly capacity exceeded" and llamarpc 525, and nothing was left to try.
+  rpcUrls: [...new Set([
+    str('RPC_URL', 'https://ethereum-rpc.publicnode.com'),
+    str('RPC_URL_FALLBACK'),
+    'https://ethereum-rpc.publicnode.com',
+    'https://gateway.tenderly.co/public/mainnet',
+  ].filter(Boolean))],
   startBlock: str('START_BLOCK', 'latest'),
   confirmations: BigInt(Math.max(0, num('CONFIRMATIONS', 3))),
   pollIntervalMs: Math.max(4000, num('POLL_INTERVAL_MS', 20000)),

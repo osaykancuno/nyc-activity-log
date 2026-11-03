@@ -28,7 +28,12 @@ export async function runWatch(force = false): Promise<void> {
   let fleet: number;
   let burnedFromChain = false;
 
-  if (config.normiesContract) {
+  // After the close the fleet IS the yachts afloat. The club API's count keeps
+  // describing the claim set, yachts never built included, and a failed read of
+  // it would cost the whole watch for a figure the watch no longer prints.
+  if (claimClosed) {
+    fleet = afloat;
+  } else if (config.normiesContract) {
     try {
       const supply = await publicClient.readContract({
         address: config.normiesContract as `0x${string}`,

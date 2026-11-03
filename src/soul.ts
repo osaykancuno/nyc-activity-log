@@ -18,7 +18,7 @@ import { fmtInt, logDate, tweetLength, voiceViolations, watchName } from './util
 
 export interface DayFacts {
   claims: number;
-  /** Sale and sweep posts together: hulls that changed hands. */
+  /** Yachts sold, a sweep counted hull by hull. */
   moved: number;
   forges: number;
   afloat: number;

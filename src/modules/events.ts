@@ -3,7 +3,7 @@ import { ensName } from '../chain/client';
 import { log } from '../logger';
 import { enqueue } from '../poster';
 import { renderFleetCard, renderIslandCard, renderYachtCard } from '../render/card';
-import { claimPost, forgePost, salePost, sweepPost } from '../templates';
+import { claimPost, forgePost, multiSalePost, salePost, sweepPost } from '../templates';
 import { classBreakdown, fmtEth, fmtInt, grade, who } from '../util';
 import { resolveFleet, resolveIsland, resolveYacht } from '../yacht';
 import { islandFacts } from './forge';
@@ -67,9 +67,31 @@ async function onSweep(ev: ChainEvent): Promise<void> {
   // so a twenty-hull sweep announces twenty whatever the club CDN managed.
   const ids = [...ev.tokenIds].sort((a, b) => a - b);
   const { yachts, missing } = await resolveFleet(ids);
-  const toEns = await ensName(ev.to);
   const price = ev.priceWei ?? 0n;
 
+  // Several captains in one transaction: the same post, naming a lone seller.
+  if (ev.buyers && ev.buyers.length > 1) {
+    const buyers = ev.buyers.length;
+    const addr = ev.sellers?.length === 1 ? ev.sellers[0]! : null;
+    const seller = addr ? { addr, ens: await ensName(addr) } : null;
+    const media = renderFleetCard(yachts, 'sale', {
+      title: `${fmtInt(ids.length)} Yachts sold`,
+      subtitle: missing.length ? '' : classBreakdown(yachts.map(grade)),
+      note: `${seller ? `${who(seller.addr, seller.ens)} ` : ''}→ ${fmtInt(buyers)} captains`,
+      right: fmtEth(price, ev.currency ?? 'ETH'),
+    }, ids.length);
+    enqueue({
+      key: ev.key,
+      kind: 'sweep',
+      text: multiSalePost(ids, yachts, price, seller, buyers, ev.blockNumber, ev.marketplace ?? '', ev.currency ?? 'ETH'),
+      media,
+      priority: ev.priority,
+      hulls: ids.length,
+    });
+    return;
+  }
+
+  const toEns = await ensName(ev.to);
   const media = renderFleetCard(yachts, 'sweep', {
     title: `${fmtInt(ids.length)}x Sweep`,
     subtitle: missing.length ? '' : classBreakdown(yachts.map(grade)),
@@ -83,6 +105,7 @@ async function onSweep(ev: ChainEvent): Promise<void> {
     text: sweepPost(ids, yachts, price, { addr: ev.to, ens: toEns }, ev.blockNumber, ev.marketplace ?? '', ev.currency ?? 'ETH'),
     media,
     priority: ev.priority,
+    hulls: ids.length,
   });
 }
 

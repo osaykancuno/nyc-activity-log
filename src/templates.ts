@@ -77,6 +77,38 @@ export function sweepPost(
   marketplace: string,
   currency = 'ETH',
 ): string {
+  return fleetSalePost(`${fmtInt(ids.length)}x Yacht Sweep.`, `\u2192 ${who(to.addr, to.ens)}`, ids, yachts, totalWei, blockNumber, marketplace, currency);
+}
+
+/**
+ * Several captains bought in one transaction: one post, like a sweep. It names
+ * the seller only when there was one, and counts the buyers rather than listing
+ * them: three addresses would push out the yachts, which are what the post is for.
+ */
+export function multiSalePost(
+  ids: number[],
+  yachts: Yacht[],
+  totalWei: bigint,
+  seller: { addr: string; ens: string | null } | null,
+  buyers: number,
+  blockNumber: bigint,
+  marketplace: string,
+  currency = 'ETH',
+): string {
+  const route = `${seller ? `${who(seller.addr, seller.ens)} ` : ''}\u2192 ${fmtInt(buyers)} captains`;
+  return fleetSalePost(`${fmtInt(ids.length)} Yachts sold in one transaction.`, route, ids, yachts, totalWei, blockNumber, marketplace, currency);
+}
+
+function fleetSalePost(
+  title: string,
+  route: string,
+  ids: number[],
+  yachts: Yacht[],
+  totalWei: bigint,
+  blockNumber: bigint,
+  marketplace: string,
+  currency: string,
+): string {
   const complete = yachts.length === ids.length && yachts.length > 0;
   const priceLine = complete
     ? `${fmtEth(totalWei, currency)} total \u00b7 ${classBreakdown(yachts.map(grade))}`
@@ -86,11 +118,11 @@ export function sweepPost(
     const shown = ids.slice(0, shownIds);
     const rest = ids.length - shown.length;
     return [
-      `${fmtInt(ids.length)}x Yacht Sweep.`,
+      title,
       shown.map((i) => `#${i}`).join(' ') + (rest > 0 ? ` +${rest} more` : ''),
       priceLine,
       '',
-      `\u2192 ${who(to.addr, to.ens)}`,
+      route,
       `Block ${fmtBlock(blockNumber)}${marketplace ? ` \u00b7 ${marketplace}` : ''}`,
       '\u2693',
     ].join('\n');
@@ -189,14 +221,19 @@ function movingWatch(n: WatchNumbers, at: Date): string {
   return truncateTweet(build(false, false), 272);
 }
 
-/** Nothing changed hands. Say what did, and say the standing figures once. */
+/**
+ * Nothing joined or left the fleet. Say what did move, and the standing figures
+ * once. Since the claim closed only a forge changes the fleet, so this is the
+ * usual watch now, and it goes out on days a yacht sold: it must not read as
+ * "nothing moved" beside a sale post.
+ */
 function stillWatch(n: WatchNumbers, at: Date): string {
   const build = (season: SeasonForm, invite: boolean): string =>
     [
       club.voice.header,
       logEntryLine(at),
       '',
-      `No Yacht moved in ${fmtBlock(n.blocksSince!)} blocks.`,
+      `Fleet unchanged in ${fmtBlock(n.blocksSince!)} blocks.`,
       n.claimClosed
         ? `Afloat ${fmtInt(n.afloat)} \u00b7 islands ${fmtInt(n.islands ?? 0)}`
         : `Afloat ${fmtInt(n.afloat)} \u00b7 awaiting claim ${fmtInt(n.unclaimed)}`,
@@ -334,7 +371,9 @@ export function forgePost(
       `Fleet net ${islandIds.length - ids.length}.`,
       `Block ${fmtBlock(blockNumber)}.`,
       '',
-      'Visiting is never limited. \u2693',
+      // Not "visiting is never limited", the old close: since 2 Nov 2026 a holder
+      // can make a port private (RELAY /ports).
+      'Once awake, an island is a Home Port. \u2693',
     ].join('\n'),
   );
 }
@@ -370,7 +409,7 @@ export function forgeOpenPost(opensAt: number | null): string {
       `${g.hullsPerIsland} Yachts \u2192 1 island. Fleet net ${g.netSupplyChange}.`,
       '',
       `Grades: ${g.grades.join(' \u00b7 ')}.`,
-      'It never closes again, and visiting is never limited.',
+      'It never closes again.',
       '',
       opensAt ? `Opened ${utcWhen(opensAt)}. \u2693` : '\u2693',
     ].join('\n'),

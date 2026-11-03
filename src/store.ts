@@ -204,12 +204,13 @@ function rollJournalDay(): void {
 /**
  * One published post, one mark in the day's tally. Called from the poster, so
  * a post dropped by the budget never becomes a line Yoko claims to have seen.
+ * "Sold" counts yachts, not posts: an eight-yacht sweep is one post and eight sold.
  */
-export function noteActivity(kind: string): void {
+export function noteActivity(kind: string, hulls = 1): void {
   rollJournalDay();
   const j = state.journal;
   if (kind === 'claim') j.claims += 1;
-  else if (kind === 'sale' || kind === 'sweep') j.moved += 1;
+  else if (kind === 'sale' || kind === 'sweep') j.moved += hulls;
   else if (kind.startsWith('forge')) j.forges += 1;
   else return; // watch, lookup and Yoko's own entry are not part of the day's shape
   persistState();

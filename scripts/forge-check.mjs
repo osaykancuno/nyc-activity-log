@@ -123,5 +123,26 @@ const owner = { addr: CAPTAIN, ens: null };
   check('a long ENS still fits', tweetLength(text) <= 275, `${tweetLength(text)} chars`);
 }
 
+// Home Ports opened 2 Nov 2026, and a port can be private.
+{
+  const text = forgePost([1000000], BURNED, yachts, owner, 25_976_968n, null);
+  check('the post no longer promises unlimited visiting', !/visiting/i.test(text) && text.includes('Home Port'));
+}
+// /islands hung on 3 Nov 2026 while /activation answered: same grade and score.
+{
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith('/islands')) throw new Error('timed out');
+    return new Response(JSON.stringify({ islandId: '1000007', awake: false, score: 26, band: 'Isle', price: 2600, currency: 'AP' }));
+  };
+  const { islandFacts } = await import('../src/modules/forge.ts');
+  const started = Date.now();
+  const f = await islandFacts(1000007);
+  globalThis.fetch = realFetch;
+  check('a register that does not answer falls back to /activation', f?.grade === 'Isle' && f?.score === 26 && f?.wakeAp === 2600 && f?.apPerDay === 260);
+  check('  invents no residents or services', f?.residents === null && f?.services === null);
+  check('  and is not waited for', Date.now() - started < 5000);
+}
+
 console.log(`\n  ${failures ? `${failures} FAILURE(S)` : 'all checks passed'}\n`);
 process.exit(failures ? 1 : 0);

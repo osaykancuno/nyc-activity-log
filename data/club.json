@@ -19,8 +19,8 @@
     "claim": {
       "burnsCountUntil": "2026-11-01T12:00:00Z",
       "closesAt": "2026-11-02T12:00:00Z",
-      "reopenable": false,
-      "note": "After the close a yacht not claimed is never built: the fleet IS the yachts afloat, and it can only shrink (a forge burns ten and mints one). The code reads mintOpen() on the contract; these dates are the fallback, from llms.txt and RELAY /claims/status, read 19 Oct 2026."
+      "reopenable": true,
+      "note": "Closed 2 Nov 2026: the owner set mintOpen() to false. The club has decided it stays closed, but there is no lock in the contract, so it is a decision and not a guarantee (llms.txt). A yacht not claimed was never built: the fleet IS the yachts afloat, and it can only shrink (a forge burns ten and mints one). The code reads mintOpen() on the contract; these dates are the fallback, from llms.txt and RELAY /claims/status, read 3 Nov 2026."
     }
   },
   "agents": {
@@ -53,14 +53,13 @@
     "note": "Off-chain club ledger. Not a token, no contract. Earned by holding."
   },
   "chandlery": {
-    "_source": "Live catalog at RELAY /chandlery, read 1 Sep 2026. The relay is authoritative; these are the fallback.",
+    "_source": "Live catalog at RELAY /chandlery, read 3 Nov 2026. The relay is authoritative; these are the fallback.",
     "firework": 25,
     "rename": 30,
     "livery": 40,
     "flag": 50,
     "loungeBadge": 60,
-    "nameplate": 80,
-    "transom": 120
+    "nameplate": 80
   },
   "tideRetired": {
     "at": "2026-10-23",
@@ -88,9 +87,13 @@
       "Flagship": 76
     },
     "gradeThresholdsNote": "Lowest score of each grade, from RELAY /activation bands (Cay 10-20, Isle 21-45, Estate 46-75, Flagship 76-120). Score = the sum of the ten yachts’ weights (classes above: Cruiser 1, Sloop 2, Superyacht 5, Commodore 12). The relay’s own grade on /islands always wins for a forged island; these only name a grade for a set nobody has forged yet (CLI pedigree).",
-    "visitors": "never limited",
     "_source": "Live phase at RELAY /forge. Never trust these dates over the relay.",
     "wake": "Score x 100 AP, paid once, stays with the token (RELAY /activation). An island earns score x 10 AP a day from the block it was forged, asleep or awake."
+  },
+  "homePorts": {
+    "openedAt": "2026-11-02T12:00:00Z",
+    "says": "Every awake island is a voxel island its holder builds, open to everybody. A port is public or private: a private one opens with its holder's code, to the holders of one NFT collection, or with a pass from its shop, so this log no longer says visiting is never limited. The club's front page still does.",
+    "_source": "RELAY /ports, normiesyachtclub.com/llms.txt and port.html, read 3 Nov 2026. This log does not read /ports: it names wallets."
   },
   "voice": {
     "allow": [

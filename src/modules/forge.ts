@@ -15,10 +15,16 @@ const l = log('forge');
  * not have graded it yet, so it is asked a few times, about a minute and a half
  * in all; after that the post goes out without a grade rather than not at all.
  * `/islands` also names the owner - that field is never read.
+ *
+ * `/islands` hung for minutes on 3 Nov 2026 while `/activation` answered at once.
+ * The same grade and score are there, so a register that does not answer is not
+ * waited for and costs the post only the residents and the services.
  */
 export async function islandFacts(islandId: number, tries = 4): Promise<IslandFacts | null> {
   for (let attempt = 1; attempt <= tries; attempt++) {
-    const row = (await getIslands())?.islands?.find((i) => Number(i.islandId) === islandId);
+    const register = await getIslands();
+    if (!register) break;
+    const row = register.islands?.find((i) => Number(i.islandId) === islandId);
     if (row?.grade) {
       const act = await getActivation(islandId);
       // /activation publishes a price while the island sleeps and pricePaid
@@ -40,6 +46,20 @@ export async function islandFacts(islandId: number, tries = 4): Promise<IslandFa
       l.info(`island #${islandId} is not graded by the relay yet (try ${attempt}/${tries}) - asking again in 31s`);
       await sleep(31_000); // past the 30s cache on /islands
     }
+  }
+  const act = await getActivation(islandId);
+  if (act?.band) {
+    l.warn(`island #${islandId}: no grade from /islands - using /activation, without residents and services`);
+    return {
+      grade: act.band,
+      score: act.score ?? null,
+      residents: null,
+      services: null,
+      // The club's rule, in /islands and llms.txt: its score x 10, asleep or awake.
+      apPerDay: act.score != null ? act.score * 10 : null,
+      wakeAp: act.currency === 'AP' ? act.price ?? act.pricePaid ?? null : null,
+      awake: Boolean(act.awake),
+    };
   }
   l.warn(`island #${islandId} still has no grade on the relay - the post goes out without one`);
   return null;
@@ -94,7 +114,7 @@ export async function runForgeWatch(): Promise<void> {
     ],
     'the forge',
     'The forge is open',
-    'It never closes again. Visiting is never limited.',
+    'It never closes again.',
   );
 
   enqueue({
