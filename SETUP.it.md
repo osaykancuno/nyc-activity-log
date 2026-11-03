@@ -143,6 +143,7 @@ VPS con `pm2 start "npx tsx src/index.ts" --name nyc-log`.
 |---|---|
 | Un post sbagliato | `DRY_RUN=true`, riavvia, indaga con `npm run cli -- tx 0x...` |
 | 14 set 2026, 12:00 UTC | **niente da fare**: `MODULE_FORGE=auto` legge la fase dal relay del club e si arma da solo |
+| Quando chiude una stagione Regatta | **niente da fare**: il bot legge i risultati dal relay e pubblica un post solo, senza nominare i wallet |
 | Se il club espone gli acquisti Chandlery per scafo (non per wallet) | si accende anche H: dimmelo e lo collego |
 | Passaggio a X Basic | `MODULE_LOOKUP=true` e alza `MAX_POSTS_PER_MONTH` |
 | Una frase del diario non ti piace | cambiala in `data/yoko.json`, poi `npm run tools:soul` |

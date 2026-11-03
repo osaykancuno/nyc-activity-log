@@ -11,6 +11,7 @@ import { runWatch } from './modules/watch';
 import { runLookup } from './modules/lookup';
 import { runForgeWatch } from './modules/forge';
 import { runJournal } from './modules/journal';
+import { runRegattaWatch } from './modules/regatta';
 import { queueStats } from './poster';
 import { redactUrl, sleep } from './util';
 
@@ -127,6 +128,13 @@ async function main(): Promise<void> {
     tick();
     setInterval(tick, config.forgePollMs);
     l.info(`forge phase ${config.modules.forge === 'auto' ? 'follows the relay' : 'forced on'}`);
+  }
+
+  if (config.modules.regatta) {
+    const tick = () => { void runRegattaWatch().catch((e) => l.error('regatta watch failed', e)); };
+    tick();
+    setInterval(tick, config.regattaPollMs);
+    l.info(`regatta close follows the relay, every ${Math.round(config.regattaPollMs / 60_000)} minutes`);
   }
 
   if (config.modules.lookup) {

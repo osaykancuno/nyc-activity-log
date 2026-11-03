@@ -10,12 +10,13 @@ import { handleEvent } from './modules/events';
 import { runWatch } from './modules/watch';
 import { runForgeWatch } from './modules/forge';
 import { runJournal } from './modules/journal';
+import { publishClose } from './modules/regatta';
 import { parseHullId } from './modules/lookup';
 import { enqueue, waitForQueue } from './poster';
 import { lookupReply, pedigree, pedigreePost, suggestedBio } from './templates';
 import { fmtInt, grade } from './util';
 import { resolveYacht, resolveYachts } from './yacht';
-import { getChandlery, getForge, getRegatta, getRelayStats, relayHealth } from './api/relay';
+import { getChandlery, getForge, getRegatta, getRegattaResults, getRelayStats, relayHealth } from './api/relay';
 import { club as clubData } from './config';
 
 const l = log('cli');
@@ -39,6 +40,7 @@ const HELP = `
     npm run cli -- preview lookup 1709         render + print a lookup reply
     npm run cli -- preview watch               build the watch post from live numbers
     npm run cli -- preview journal             write Yoko's entry for today, now
+    npm run cli -- preview regatta 3           a closed season's post, from its real record
     npm run cli -- soul                        who is keeping this log, and on what numbers
     npm run cli -- tx 0xabc...                 replay a real transaction through the pipeline
     npm run cli -- backfill 25890000 25890500  replay a block range
@@ -169,6 +171,15 @@ async function preview(args: string[]): Promise<void> {
 
     case 'forge-phase':
       return runForgeWatch();
+
+    case 'regatta': {
+      // /regatta names only the current season, so an older one goes by its number.
+      const sn = (await getRegatta())?.season;
+      const id = Number(args[1] ?? 3);
+      const results = await getRegattaResults(id);
+      if (!sn || !results) return l.error(`season ${id} has no record on the relay (404 until it closes)`);
+      return publishClose({ ...sn, id, name: sn.id === id ? sn.name : `Season ${id}` }, results, `preview:regatta:${id}:${Date.now()}`);
+    }
 
     default:
       l.error(`unknown preview "${what}"`);

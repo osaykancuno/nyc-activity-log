@@ -399,6 +399,57 @@ const utcWhen = (ms: number): string => {
   return `${logDate(d)}, ${hh}:${mm} UTC`;
 };
 
+/* ── The Regatta's close ──────────────────────────────────────────────── */
+
+/** What the close decided for one division. Names a yacht, never a captain. */
+export interface DivisionLine {
+  name: string;
+  state: 'won' | 'owed' | 'none';
+  prizeName: string | null;
+  captains: number | null;
+  min: number | null;
+}
+
+const divisionLine = (d: DivisionLine): string => {
+  const sailed = d.captains == null ? '' : `, ${fmtInt(d.captains)} captain${d.captains === 1 ? '' : 's'}`;
+  if (d.state === 'won') return `${d.name}: ${d.prizeName}${sailed}.`;
+  if (d.state === 'owed') return `${d.name}: a yacht owed${sailed}.`;
+  return d.captains != null && d.min != null
+    ? `${d.name}: no yacht, ${fmtInt(d.captains)} of ${fmtInt(d.min)} captains.`
+    : `${d.name}: no yacht.`;
+};
+
+/**
+ * A season has closed. One line a division says which yacht its title won, which
+ * is owed, and how far a division without one fell short. The winners are not
+ * named: the season's record publishes wallets, and this log does not.
+ */
+export function regattaClosePost(
+  season: { id: number; name: string; days: number | null; nextSeasonAt: number | null; nextSeasonName?: string | null },
+  divisions: DivisionLine[],
+): string {
+  const next = season.nextSeasonAt
+    ? [`Next: ${season.nextSeasonName ?? `season ${season.id + 1}`}, ${utcWhen(season.nextSeasonAt)}.`]
+    : [];
+  const build = (showNext: boolean, maxim: boolean): string =>
+    [
+      `${season.name} is closed.`,
+      `Season ${season.id}${season.days ? `, ${season.days} days` : ''}.`,
+      '',
+      ...divisions.map(divisionLine),
+      ...(divisions.length ? [''] : []),
+      ...(showNext ? next : []),
+      maxim ? `${club.voice.maxims[2]} ⚓` : '⚓',
+    ].join('\n');
+
+  // Room is given up in this order: the maxim, then the next season. The
+  // divisions are what the post is for.
+  for (const candidate of [build(true, true), build(true, false), build(false, false)]) {
+    if (tweetLength(candidate) <= 272) return candidate;
+  }
+  return truncateTweet(build(false, false));
+}
+
 /* ── The forge (module I) ─────────────────────────────────────────────── */
 
 export function forgeOpenPost(opensAt: number | null): string {

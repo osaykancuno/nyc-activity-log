@@ -12,7 +12,9 @@ const l = log('relay');
  * PRIVACY. Three of its routes are keyed by wallet:
  *     /regatta/leaderboard   /chandlery/{wallet}   /logbook/captain/{wallet}
  * This bot never calls them. The club does not publish holder lists and neither
- * does its log. Everything below is fleet-wide or hull-keyed.
+ * does its log. Everything below is fleet-wide or hull-keyed, except that
+ * /regatta (`hall`) and /regatta/results/{season} carry wallets beside what this
+ * log reads: those fields are left out of the types and never read.
  *
  * Be kind to it: one small Fly machine serves the whole marina. Everything here
  * is cached, and nothing polls faster than the minutes set in config.
@@ -79,6 +81,7 @@ export interface RegattaSeason {
   season: {
     id: number; name: string; status: string; day: number; days: number;
     startAt: number | null; endAt: number; nextSeasonAt: number | null;
+    nextSeasonName?: string | null;
     divisions: { key: string; name: string; min: number; max: number | null }[] | null;
     cupMode: string | null;
     presenceMode: string | null;
@@ -91,6 +94,28 @@ export interface RegattaSeason {
      */
     prize?: { kind: string; minCaptains: number; to: string } | null;
   } | null;
+}
+
+/**
+ * What a season's close decided for one division, read the way the club's own
+ * regatta.html reads it: `granted` with a `prizeName` is a yacht given, `eligible`
+ * alone is a yacht owed (the prize wallet was empty), neither is no yacht. Each
+ * row also names the winner's wallet, which is not typed here and never read.
+ */
+export interface DivisionPrize {
+  granted?: boolean | null;
+  prizeName?: string | null;
+  eligible?: boolean | null;
+  captains?: number | null;
+  min?: number | null;
+}
+
+/** A closed season's frozen record, in the part this log reads. 404 until it closes. */
+export interface RegattaResults {
+  season: number;
+  at: number | null;
+  /** By division key. `{}` for a season closed before the prize existed. */
+  prizes?: Record<string, DivisionPrize> | null;
 }
 
 const cache = new Map<string, { at: number; data: unknown }>();
@@ -127,6 +152,7 @@ export const getForge = () => get<Forge>('/forge', 5 * 60_000);
 export const getRelayStats = () => get<RelayStats>('/stats', 60_000);
 export const getChandlery = () => get<ChandleryCatalog>('/chandlery', 6 * 60 * 60_000);
 export const getRegatta = () => get<RegattaSeason>('/regatta', 30 * 60_000);
+export const getRegattaResults = (season: number) => get<RegattaResults>(`/regatta/results/${season}`, 5 * 60_000);
 /** Read right after a forge, when the island may not be graded yet - so the cache is short. */
 export const getIslands = () => get<{ islands: IslandRecord[]; idBase: number }>('/islands', 30_000);
 export const getActivation = (islandId: number) => get<IslandActivation>(`/activation/${islandId}`, 30_000);

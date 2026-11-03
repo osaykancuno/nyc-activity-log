@@ -20,6 +20,7 @@ The club's own bot. It reads the chain and the club's public CC0 API and writes 
 | **F · Pedigree** | CLI | class weights of a forge set |
 | **I · Forge** | relay phase + 10 hulls burned in one tx | arms itself when the club opens forging — no date to remember |
 | **J · Captain's log** | 21:00 Europe/Rome, every day | the keeper's own entry: the shape of the day, one thought about it, and her live canvas numbers + card |
+| **K · Regatta close** | a closed season's record on `/regatta/results/{season}` | once a season: which yacht each division title won, which is owed, how far a division without one fell short. The record names wallets; the post names none |
 
 **Off, deliberately.** The Chandlery (H) is the one module with data and still no post. The relay publishes the catalogue fleet-wide, but a *purchase* is only visible through `/chandlery/{wallet}` — so the only way to log renames and flags would be to walk every holder's wallet. The club publishes no holder lists and neither does its log, so H stays dark until a hull-keyed route exists. Same rule kills `/regatta/leaderboard` and `/logbook/captain/{wallet}`: read by the site, never by this bot.
 

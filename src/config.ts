@@ -104,6 +104,7 @@ export const config = {
   /** The club's own relay: the public source behind the forge phase, the islands and the Regatta. */
   relayUrl: (str('RELAY_URL', 'https://nyc-realtime.fly.dev')).replace(/\/$/, ''),
   forgePollMs: Math.max(60_000, num('FORGE_POLL_MS', 15 * 60_000)),
+  regattaPollMs: Math.max(60_000, num('REGATTA_POLL_MS', 15 * 60_000)),
 
   modules: {
     claim: bool('MODULE_CLAIM', true),
@@ -115,6 +116,8 @@ export const config = {
     /** 'auto' follows the relay's own forge phase, so nobody has to remember a date. */
     forge: str('MODULE_FORGE', 'auto') === 'auto' ? 'auto' : bool('MODULE_FORGE', false),
     chandlery: bool('MODULE_CHANDLERY', false),
+    /** Module K - a season's close and what its division titles won. */
+    regatta: bool('MODULE_REGATTA', true),
     /** Module J - Yoko's own entry, once a day, in her voice. */
     journal: bool('MODULE_JOURNAL', true),
   },

@@ -186,6 +186,7 @@
       "/activation/{id}",
       "/chandlery",
       "/regatta",
+      "/regatta/results/{season}",
       "/health"
     ],
     "neverRead": [
@@ -193,6 +194,6 @@
       "/chandlery/{wallet}",
       "/logbook/captain/{wallet}"
     ],
-    "neverReadWhy": "They are keyed by wallet. The club publishes no holder lists and neither does its log."
+    "neverReadWhy": "They are keyed by wallet. The club publishes no holder lists and neither does its log. /regatta and /regatta/results/{season} carry wallets beside the season and the prizes: those fields are never read."
   }
 }
