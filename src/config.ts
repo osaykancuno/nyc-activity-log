@@ -154,8 +154,12 @@ export const config = {
   cronTz: str('CRON_TZ', 'Europe/Rome'),
   /** Morning: people are awake and on their phones, before the desk swallows them. */
   watchCronMorning: str('WATCH_CRON_MORNING', '0 9 * * *'),
-  /** Evening peak, the busiest hour of the European day on this platform. */
-  watchCronEvening: str('WATCH_CRON_EVENING', '0 19 * * *'),
+  /**
+   * Off since 9 Dec 2026, on the user's call: since the claim closed only a forge
+   * moves the fleet, so the evening watch repeated the morning one, and Yoko's
+   * entry at 21:00 already carries the evening's figures. Set a cron to bring it back.
+   */
+  watchCronEvening: str('WATCH_CRON_EVENING', ''),
   /** The day is done and the timeline is still awake: Yoko writes it up. */
   journalCron: str('JOURNAL_CRON', '0 21 * * *'),
   /** Write an entry even on a day when nothing at all happened. */

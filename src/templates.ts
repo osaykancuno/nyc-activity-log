@@ -159,7 +159,7 @@ export interface WatchNumbers {
 }
 
 /**
- * The watch, twice a day, whatever happened.
+ * The watch, every morning, whatever happened.
  *
  * It used to stay silent when the numbers had not moved, which kept the log
  * honest and also made it disappear for days at a time. It posts either way

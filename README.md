@@ -16,7 +16,7 @@ The club's own bot. It reads the chain and the club's public CC0 API and writes 
 | **B · Sale** | `Transfer` with a proven payment | id, class, rank, price, seller → buyer (ENS or shortened) + card |
 | **C · Sweep** | 2 or more hulls in one tx, to one captain or several | one post, never N: every hull and the total. A single hull is its own sale entry, with its own seller and price |
 | **D · Lookup** | a mention containing `#1709` | one reply: traits and art, never an owner |
-| **E · Watch** | 09:00 and 19:00 Europe/Rome, every day | afloat / islands / yachts burned / captains, the running Regatta season, and the block it was all read at. The claim closed on 2 Nov 2026 12:00 UTC (`mintOpen()` false): nothing is awaiting a claim any more, because a yacht not claimed was never built. A watch when the fleet did not change is written as a different post: it leads with how far the chain travelled meanwhile |
+| **E · Watch** | 09:00 Europe/Rome, every day (a second, evening watch until 9 Dec 2026) | afloat / islands / yachts burned / captains, the running Regatta season, and the block it was all read at. The claim closed on 2 Nov 2026 12:00 UTC (`mintOpen()` false): nothing is awaiting a claim any more, because a yacht not claimed was never built. A watch when the fleet did not change is written as a different post: it leads with how far the chain travelled meanwhile |
 | **F · Pedigree** | CLI | class weights of a forge set |
 | **I · Forge** | relay phase + 10 hulls burned in one tx | arms itself when the club opens forging — no date to remember |
 | **J · Captain's log** | 21:00 Europe/Rome, every day | the keeper's own entry: the shape of the day, one thought about it, and her live canvas numbers + card |
@@ -139,7 +139,7 @@ X bills per request now, so the log's running cost is a bill rather than a quota
 | A post **containing a URL** | **$0.200** — thirteen times more, so the poster refuses one |
 | Reading your own mentions | $0.001 per mention returned, nothing when quiet |
 
-Two watches a day is $0.90 a month. Add the claims, sales, sweeps and forges of a quiet fleet and the whole account lands around **$2 a month**.
+One watch a day is $0.45 a month. Add the claims, sales, sweeps and forges of a quiet fleet and the whole account lands around **$2 a month**.
 
 `MONTHLY_BUDGET_USD` is the bot's own ceiling: it counts what it spends, and once `BUDGET_RESERVE_USD` is left it keeps the remainder for claims, sweeps and forges and drops the rest. Set a spending limit in the X developer console as well — one ceiling belongs to the code, the other to the account.
 

@@ -114,8 +114,10 @@ async function main(): Promise<void> {
 
   if (config.modules.watch) {
     cron.schedule(config.watchCronMorning, () => { void runWatch().catch((e) => l.error('watch failed', e)); }, { timezone: config.cronTz });
-    cron.schedule(config.watchCronEvening, () => { void runWatch().catch((e) => l.error('watch failed', e)); }, { timezone: config.cronTz });
-    l.info(`watch scheduled: "${config.watchCronMorning}" and "${config.watchCronEvening}" ${config.cronTz} ${offsetNote()}`);
+    if (config.watchCronEvening) {
+      cron.schedule(config.watchCronEvening, () => { void runWatch().catch((e) => l.error('watch failed', e)); }, { timezone: config.cronTz });
+    }
+    l.info(`watch scheduled: "${config.watchCronMorning}"${config.watchCronEvening ? ` and "${config.watchCronEvening}"` : ' (once a day)'} ${config.cronTz} ${offsetNote()}`);
   }
 
   if (config.modules.journal) {

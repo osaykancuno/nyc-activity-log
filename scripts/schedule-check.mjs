@@ -22,6 +22,7 @@ for (const [name, expr] of [
   ["evening watch", config.watchCronEvening],
   ["Yoko's entry", config.journalCron],
 ]) {
+  if (!expr) { console.log(`  ${name.padEnd(15)} off`); continue; }
   const [, h] = expr.split(' ');
   console.log(`  ${name.padEnd(15)} "${expr}"   ${pad(+h)}:00 local  =  ${pad(+h - off)}:00 UTC now, ${pad(+h - winter)}:00 UTC in winter`);
 }

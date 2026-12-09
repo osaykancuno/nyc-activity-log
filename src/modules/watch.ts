@@ -13,7 +13,7 @@ import { getState, setLastWatch } from '../store';
 const l = log('watch');
 
 /**
- * Module E. Twice a day, three numbers anyone can recompute:
+ * Module E. Once a day (twice until 9 Dec 2026), three numbers anyone can recompute:
  *   afloat    = totalMinted() - yachts burned in forges   (chain, always)
  *   fleet     = hulls that exist     (chain when NORMIES_CONTRACT is set, club API otherwise)
  *   unclaimed = fleet - totalMinted()
@@ -59,7 +59,7 @@ export async function runWatch(force = false): Promise<void> {
   const deltaAfloat = prev && prev.claimed != null ? afloat - prev.afloat : null;
 
   /*
-   * The watch is kept twice a day whether or not the fleet moved. It used to
+   * The watch is kept every day whether or not the fleet moved. It used to
    * fall silent on a still day, which was honest and also made the log vanish
    * for days at a stretch - a watch kept only on busy days is not a watch.
    *
